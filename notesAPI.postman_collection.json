@@ -1,0 +1,1090 @@
+{
+  "info": {
+    "_postman_id": "f10a0d62-54c9-4d5b-b8e9-67b0374e7caa",
+    "name": "Notes API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "27375544"
+  },
+  "item": [
+    {
+      "name": "Login",
+      "item": [
+        {
+          "name": "Create User",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.globals.set('fname',pm.variables.replaceIn('{{$randomFirstName}}'))",
+                  "pm.globals.set('lname',pm.variables.replaceIn('{{$randomLastName}}'))",
+                  "pm.globals.set('password',pm.variables.replaceIn('{{$randomPassword}}'))",
+                  "pm.globals.set('email',pm.variables.replaceIn('{{$randomEmail}}'))",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\", \"data\"],",
+                  "    properties: {",
+                  "        success: { type: \"boolean\" },",
+                  "        status: { type: \"number\" },",
+                  "        message: { type: \"string\" },",
+                  "        data: {",
+                  "            type: \"object\",",
+                  "            required: [\"id\", \"name\", \"email\"],",
+                  "            properties: {",
+                  "                id: {",
+                  "                    type: \"string\",",
+                  "                    pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                },",
+                  "                name: {",
+                  "                    type: \"string\",",
+                  "                    minLength: 3",
+                  "                },",
+                  "                email: {",
+                  "                    type: \"string\",",
+                  "                    format: \"email\"",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.expect(response.status).to.eql(201);",
+                  "});",
+                  "",
+                  "pm.test(\"Schema validation passed\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate data\", function(){",
+                  "    pm.expect(response.data.name).to.eql(pm.globals.get('fname')+\" \"+pm.globals.get('lname'))",
+                  "    pm.expect(response.data.email).to.eql(pm.globals.get('email').toLowerCase())",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "type": "text",
+                  "key": "name",
+                  "value": "{{fname}} {{lname}}"
+                },
+                {
+                  "type": "text",
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "type": "text",
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/notes/api/users/register",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "users",
+                "register"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\", \"data\"],",
+                  "    properties: {",
+                  "        success: { type: \"boolean\" },",
+                  "        status: { type: \"number\" },",
+                  "        message: { type: \"string\" },",
+                  "        data: {",
+                  "            type: \"object\",",
+                  "            required: [\"id\", \"name\", \"email\", \"token\"],",
+                  "            properties: {",
+                  "                id: {",
+                  "                    type: \"string\",",
+                  "                    pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                },",
+                  "                name: {",
+                  "                    type: \"string\",",
+                  "                    minLength: 3",
+                  "                },",
+                  "                email: {",
+                  "                    type: \"string\",",
+                  "                    format: \"email\"",
+                  "                },",
+                  "                token: {",
+                  "                    type: \"string\",",
+                  "                    minLength: 20",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Schema validation passed\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "",
+                  "pm.globals.set(\"auth_token\", response.data.token);",
+                  "pm.globals.set(\"user_id\", response.data.id);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "type": "text",
+                  "key": "email",
+                  "value": "{{email}}"
+                },
+                {
+                  "type": "text",
+                  "key": "password",
+                  "value": "{{password}}"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/notes/api/users/login",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "users",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "CRUD Notes",
+      "item": [
+        {
+          "name": "Create Notes",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "pm.globals.set('notes_title',pm.variables.replaceIn('{{$randomJobTitle}}'))",
+                  "pm.globals.set('notes_description',pm.variables.replaceIn('{{$randomJobDescriptor}}'))",
+                  "pm.globals.set('notes_category',pm.variables.replaceIn('{{$randomJobType}}'))"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const schema = {",
+                  "    \"type\": \"object\",",
+                  "    \"properties\": {",
+                  "        \"success\": {",
+                  "            \"type\": \"boolean\"",
+                  "        },",
+                  "        \"status\": {",
+                  "            \"type\": \"integer\"",
+                  "        },",
+                  "        \"message\": {",
+                  "            \"type\": \"string\"",
+                  "        },",
+                  "        \"data\": {",
+                  "            \"type\": \"object\",",
+                  "            \"properties\": {",
+                  "                \"id\": {",
+                  "                    \"type\": \"string\"",
+                  "                },",
+                  "                \"title\": {",
+                  "                    \"type\": \"string\"",
+                  "                },",
+                  "                \"description\": {",
+                  "                    \"type\": \"string\"",
+                  "                },",
+                  "                \"category\": {",
+                  "                    \"type\": \"string\"",
+                  "                },",
+                  "                \"completed\": {",
+                  "                    \"type\": \"boolean\"",
+                  "                },",
+                  "                \"created_at\": {",
+                  "                    \"type\": \"string\"",
+                  "                },",
+                  "                \"updated_at\": {",
+                  "                    \"type\": \"string\"",
+                  "                },",
+                  "                \"user_id\": {",
+                  "                    \"type\": \"string\"",
+                  "                }",
+                  "            },",
+                  "            \"required\": [",
+                  "                \"id\",",
+                  "                \"title\",",
+                  "                \"description\",",
+                  "                \"category\",",
+                  "                \"completed\",",
+                  "                \"created_at\",",
+                  "                \"updated_at\",",
+                  "                \"user_id\"",
+                  "            ]",
+                  "        }",
+                  "    },",
+                  "    \"required\": [",
+                  "        \"success\",",
+                  "        \"status\",",
+                  "        \"message\",",
+                  "        \"data\"",
+                  "    ]",
+                  "}",
+                  "",
+                  "pm.test(\"Schema validation passed\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate message\", function () {",
+                  "    pm.expect(response.message).to.eql(\"Note successfully created\");",
+                  "});",
+                  "",
+                  "pm.test(\"Validate data\", function () {",
+                  "    pm.globals.set('notes_id', response.data.id)",
+                  "    pm.expect(response.data.title).to.eql(pm.globals.get(\"notes_title\"));",
+                  "    pm.expect(response.data.description).to.eql(pm.globals.get(\"notes_description\"));",
+                  "    pm.expect(response.data.category).to.eql(\"Home\");",
+                  "    pm.expect(response.data.completed).to.eql(false);",
+                  "    pm.expect(response.data.user_id).to.eql(pm.globals.get(\"user_id\"));",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "type": "text",
+                  "key": "title",
+                  "value": "{{notes_title}}"
+                },
+                {
+                  "type": "text",
+                  "key": "description",
+                  "value": "{{notes_description}}"
+                },
+                {
+                  "type": "text",
+                  "key": "category",
+                  "value": "Home"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get all notes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\", \"data\"],",
+                  "    additionalProperties: false,",
+                  "    properties: {",
+                  "        success: {",
+                  "            type: \"boolean\",",
+                  "            const: true",
+                  "        },",
+                  "        status: {",
+                  "            type: \"integer\",",
+                  "            enum: [200]",
+                  "        },",
+                  "        message: {",
+                  "            type: \"string\",",
+                  "            minLength: 1",
+                  "        },",
+                  "        data: {",
+                  "            type: \"array\",",
+                  "            minItems: 1,",
+                  "            items: {",
+                  "                type: \"object\",",
+                  "                required: [",
+                  "                    \"id\",",
+                  "                    \"title\",",
+                  "                    \"description\",",
+                  "                    \"category\",",
+                  "                    \"completed\",",
+                  "                    \"created_at\",",
+                  "                    \"updated_at\",",
+                  "                    \"user_id\"",
+                  "                ],",
+                  "                additionalProperties: false,",
+                  "                properties: {",
+                  "                    id: {",
+                  "                        type: \"string\",",
+                  "                        pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                    },",
+                  "                    title: {",
+                  "                        type: \"string\",",
+                  "                        minLength: 1,",
+                  "                        maxLength: 255",
+                  "                    },",
+                  "                    description: {",
+                  "                        type: \"string\",",
+                  "                        maxLength: 1000",
+                  "                    },",
+                  "                    category: {",
+                  "                        type: \"string\",",
+                  "                        minLength: 1",
+                  "                    },",
+                  "                    completed: {",
+                  "                        type: \"boolean\"",
+                  "                    },",
+                  "                    created_at: {",
+                  "                        type: \"string\",",
+                  "                        format: \"date-time\"",
+                  "                    },",
+                  "                    updated_at: {",
+                  "                        type: \"string\",",
+                  "                        format: \"date-time\"",
+                  "                    },",
+                  "                    user_id: {",
+                  "                        type: \"string\",",
+                  "                        pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                    }",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Validate Notes List Schema - Strict\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Status Code\", function () {",
+                  "    pm.expect(pm.response.code).to.eql(200)",
+                  "})",
+                  "",
+                  "pm.test(\"Validate message\", function () {",
+                  "    pm.expect(response.message).to.eql(\"Notes successfully retrieved\");",
+                  "});",
+                  "const notes = pm.response.json().data;",
+                  "",
+                  "const match = notes.find(res =>  res.title === pm.globals.get(\"notes_title\") && res.description === pm.globals.get(\"notes_description\") && res.category === pm.globals.get(\"notes_category\"))",
+                  "",
+                  "pm.test(\"Validate Notes Data\", function () {",
+                  "    pm.expect(notes).to.not.be.undefined;",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get notes by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\", \"data\"],",
+                  "    additionalProperties: false,",
+                  "    properties: {",
+                  "        success: {",
+                  "            type: \"boolean\",",
+                  "            const: true",
+                  "        },",
+                  "        status: {",
+                  "            type: \"integer\",",
+                  "            enum: [200]",
+                  "        },",
+                  "        message: {",
+                  "            type: \"string\",",
+                  "            minLength: 1",
+                  "        },",
+                  "        data: {",
+                  "            type: \"object\",",
+                  "            minItems: 1,",
+                  "            items: {",
+                  "                type: \"object\",",
+                  "                required: [",
+                  "                    \"id\",",
+                  "                    \"title\",",
+                  "                    \"description\",",
+                  "                    \"category\",",
+                  "                    \"completed\",",
+                  "                    \"created_at\",",
+                  "                    \"updated_at\",",
+                  "                    \"user_id\"",
+                  "                ],",
+                  "                additionalProperties: false,",
+                  "                properties: {",
+                  "                    id: {",
+                  "                        type: \"string\",",
+                  "                        pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                    },",
+                  "                    title: {",
+                  "                        type: \"string\",",
+                  "                        minLength: 1,",
+                  "                        maxLength: 255",
+                  "                    },",
+                  "                    description: {",
+                  "                        type: \"string\",",
+                  "                        maxLength: 1000",
+                  "                    },",
+                  "                    category: {",
+                  "                        type: \"string\",",
+                  "                        minLength: 1",
+                  "                    },",
+                  "                    completed: {",
+                  "                        type: \"boolean\"",
+                  "                    },",
+                  "                    created_at: {",
+                  "                        type: \"string\",",
+                  "                        format: \"date-time\"",
+                  "                    },",
+                  "                    updated_at: {",
+                  "                        type: \"string\",",
+                  "                        format: \"date-time\"",
+                  "                    },",
+                  "                    user_id: {",
+                  "                        type: \"string\",",
+                  "                        pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                    }",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Validate Status Code\",function(){",
+                  "    pm.expect(pm.response.code).to.eql(200)",
+                  "})",
+                  "",
+                  "pm.test(\"Validate Notes List Schema - Strict\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Notes data\", function () {",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.message).to.eql(\"Note successfully retrieved\")",
+                  "    pm.expect(response.data.id).to.eql(pm.globals.get(\"notes_id\"))",
+                  "    pm.expect(response.data.title).to.eql(pm.globals.get(\"notes_title\"));",
+                  "    pm.expect(response.data.description).to.eql(pm.globals.get(\"notes_description\"));",
+                  "    pm.expect(response.data.category).to.eql(\"Home\");",
+                  "})",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes/{{notes_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes",
+                "{{notes_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "update notes",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\", \"data\"],",
+                  "    additionalProperties: false,",
+                  "    properties: {",
+                  "        success: {",
+                  "            type: \"boolean\",",
+                  "            const: true",
+                  "        },",
+                  "        status: {",
+                  "            type: \"integer\",",
+                  "            enum: [200]",
+                  "        },",
+                  "        message: {",
+                  "            type: \"string\",",
+                  "            minLength: 1",
+                  "        },",
+                  "        data: {",
+                  "            type: \"object\",",
+                  "            minItems: 1,",
+                  "            items: {",
+                  "                type: \"object\",",
+                  "                required: [",
+                  "                    \"id\",",
+                  "                    \"title\",",
+                  "                    \"description\",",
+                  "                    \"category\",",
+                  "                    \"completed\",",
+                  "                    \"created_at\",",
+                  "                    \"updated_at\",",
+                  "                    \"user_id\"",
+                  "                ],",
+                  "                additionalProperties: false,",
+                  "                properties: {",
+                  "                    id: {",
+                  "                        type: \"string\",",
+                  "                        pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                    },",
+                  "                    title: {",
+                  "                        type: \"string\",",
+                  "                        minLength: 1,",
+                  "                        maxLength: 255",
+                  "                    },",
+                  "                    description: {",
+                  "                        type: \"string\",",
+                  "                        maxLength: 1000",
+                  "                    },",
+                  "                    category: {",
+                  "                        type: \"string\",",
+                  "                        minLength: 1",
+                  "                    },",
+                  "                    completed: {",
+                  "                        type: \"boolean\"",
+                  "                    },",
+                  "                    created_at: {",
+                  "                        type: \"string\",",
+                  "                        format: \"date-time\"",
+                  "                    },",
+                  "                    updated_at: {",
+                  "                        type: \"string\",",
+                  "                        format: \"date-time\"",
+                  "                    },",
+                  "                    user_id: {",
+                  "                        type: \"string\",",
+                  "                        pattern: \"^[a-fA-F0-9]{24}$\"",
+                  "                    }",
+                  "                }",
+                  "            }",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Validate Status Code\",function(){",
+                  "    pm.expect(pm.response.code).to.eql(200)",
+                  "})",
+                  "",
+                  "pm.test(\"Validate Notes List Schema - Strict\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Notes data\", function () {",
+                  "    pm.expect(response.success).to.be.true;",
+                  "    pm.expect(response.message).to.eql(\"Note successfully Updated\")",
+                  "    pm.expect(response.data.id).to.eql(pm.globals.get(\"notes_id\"))",
+                  "    pm.expect(response.data.title).to.eql(\"updated_\"+pm.globals.get(\"notes_title\"));",
+                  "    pm.expect(response.data.description).to.eql(\"updated_\"+pm.globals.get(\"notes_description\"));",
+                  "    pm.expect(response.data.category).to.eql(\"Work\");",
+                  "    pm.expect(response.data.completed).to.be.true;",
+                  "})",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/x-www-form-urlencoded"
+              }
+            ],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "type": "text",
+                  "key": "title",
+                  "value": "updated_{{notes_title}}"
+                },
+                {
+                  "type": "text",
+                  "key": "description",
+                  "value": "updated_{{notes_description}}"
+                },
+                {
+                  "type": "text",
+                  "key": "completed",
+                  "value": "true"
+                },
+                {
+                  "type": "text",
+                  "key": "category",
+                  "value": "Work"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes/{{notes_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes",
+                "{{notes_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete notes : 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\"],",
+                  "    additionalProperties: false,",
+                  "    properties: {",
+                  "        success: {",
+                  "            type: \"boolean\",",
+                  "        },",
+                  "        status: {",
+                  "            type: \"integer\"",
+                  "        },",
+                  "        message: {",
+                  "            type: \"string\"",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Validate Delete Note Schema - Strict\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Delete Note Response - Status Code\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "})",
+                  "",
+                  "pm.test(\"Validate Response body\", function () {",
+                  "    let response = pm.response.json();",
+                  "    pm.expect(response.success).to.eql(true)",
+                  "    pm.expect(response.status).to.eql(200)",
+                  "    pm.expect(response.message).to.eql(\"Note successfully deleted\")",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes/{{notes_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes",
+                "{{notes_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "delete notes : 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\"],",
+                  "    additionalProperties: false,",
+                  "    properties: {",
+                  "        success: {",
+                  "            type: \"boolean\",",
+                  "        },",
+                  "        status: {",
+                  "            type: \"integer\"",
+                  "        },",
+                  "        message: {",
+                  "            type: \"string\"",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "pm.test(\"Validate Delete Note Schema - Strict\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Delete Note Response - Status Code\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "})",
+                  "",
+                  "pm.test(\"Validate Response body\", function () {",
+                  "    let response = pm.response.json();",
+                  "    pm.expect(response.success).to.eql(false)",
+                  "    pm.expect(response.status).to.eql(404)",
+                  "    pm.expect(response.message).to.eql(\"No note was found with the provided ID, Maybe it was deleted\")",
+                  "})"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes/{{notes_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes",
+                "{{notes_id}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "get notes by id",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "const schema = {",
+                  "    type: \"object\",",
+                  "    required: [\"success\", \"status\", \"message\"],",
+                  "    additionalProperties: false,",
+                  "    properties: {",
+                  "        success: {",
+                  "            type: \"boolean\",",
+                  "        },",
+                  "        status: {",
+                  "            type: \"integer\"",
+                  "        },",
+                  "        message: {",
+                  "            type: \"string\"",
+                  "        }",
+                  "    }",
+                  "};",
+                  "",
+                  "",
+                  "pm.test(\"Validate Status Code\",function(){",
+                  "    pm.expect(pm.response.code).to.eql(404)",
+                  "})",
+                  "",
+                  "pm.test(\"Validate Notes List Schema - Strict\", function () {",
+                  "    pm.response.to.have.jsonSchema(schema);",
+                  "});",
+                  "",
+                  "pm.test(\"Validate Response body\", function () {",
+                  "    pm.expect(response.success).to.eql(false)",
+                  "    pm.expect(response.status).to.eql(404)",
+                  "    pm.expect(response.message).to.eql(\"No note was found with the provided ID, Maybe it was deleted\")",
+                  "})",
+                  "",
+                  "",
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "accept",
+                "value": "application/json"
+              },
+              {
+                "key": "x-auth-token",
+                "value": "{{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/notes/api/notes/{{notes_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "notes",
+                "api",
+                "notes",
+                "{{notes_id}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "auth": {
+    "type": "basic"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ]
+}

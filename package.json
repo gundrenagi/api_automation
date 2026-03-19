@@ -1,0 +1,16 @@
+{
+  "name": "notes_api",
+  "version": "1.0.0",
+  "description": "Postman collection runner for notes_api",
+  "main": "index.js",
+  "scripts": {
+    "test": "newman run notesAPI.postman_collection.json -e notes_qa_env.postman_environment.json -r cli,htmlextra --reporter-htmlextra-export ../reports/newman-report.html"
+  },
+  "keywords": ["postman", "newman", "api", "test"],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "newman": "^5.3.2",
+    "newman-reporter-htmlextra": "^1.21.0"
+  }
+}
